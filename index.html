@@ -87,7 +87,7 @@
 
   </body>
     <script>
-      // 1. Afficher la date du jour
+      // ===== 1. La date du jour =====
       const aujourdhui = new Date();
       const texteDate = aujourdhui.toLocaleDateString("fr-FR", {
         weekday: "long",
@@ -96,13 +96,50 @@
       });
       document.getElementById("date-du-jour").textContent = texteDate;
 
-      // 2. Récupérer toutes les cases à cocher
+      // ===== 2. La mémoire (le carnet du navigateur) =====
+      const NOM_DU_CARNET = "mes-habitudes";
+
+      // Lire le carnet
+      function chargerHistorique() {
+        const texte = localStorage.getItem(NOM_DU_CARNET);
+        if (texte === null) {
+          return {}; // carnet vide : première utilisation
+        }
+        return JSON.parse(texte);
+      }
+
+      // Écrire dans le carnet
+      function sauvegarderHistorique(historique) {
+        localStorage.setItem(NOM_DU_CARNET, JSON.stringify(historique));
+      }
+
+      // Transformer une date en étiquette, par exemple "2026-12-05"
+      function cleDuJour(date) {
+        const annee = date.getFullYear();
+        const mois = String(date.getMonth() + 1).padStart(2, "0");
+        const jour = String(date.getDate()).padStart(2, "0");
+        return annee + "-" + mois + "-" + jour;
+      }
+
+      const historique = chargerHistorique();
+      const cleAujourdhui = cleDuJour(aujourdhui);
+
+      // Si aujourd'hui n'a pas encore de page dans le carnet, on en crée une vide
+      if (historique[cleAujourdhui] === undefined) {
+        historique[cleAujourdhui] = {};
+      }
+
+      // ===== 3. Les cases à cocher =====
       const cases = document.querySelectorAll(".habitude input");
 
-      // 3. La fonction qui met à jour le compteur
+      // Au démarrage : on remet les coches enregistrées pour aujourd'hui
+      for (const caseACocher of cases) {
+        caseACocher.checked = historique[cleAujourdhui][caseACocher.id] === true;
+      }
+
+      // ===== 4. Le compteur =====
       function mettreAJourCompteur() {
         let nombreFaites = 0;
-
         for (const caseACocher of cases) {
           if (caseACocher.checked) {
             nombreFaites = nombreFaites + 1;
@@ -110,17 +147,29 @@
         }
 
         const compteur = document.getElementById("compteur");
-
         if (nombreFaites === cases.length) {
           compteur.textContent = "🎉 Bravo, journée parfaite !";
+        } else if (nombreFaites === 0) {
+          compteur.textContent = "C'est parti ! 💪";
         } else {
           compteur.textContent = nombreFaites + " / " + cases.length + " habitudes faites";
         }
       }
 
-      // 4. Surveiller chaque case : quand on la coche, on met à jour le compteur
-      for (const caseACocher of cases) {
-        caseACocher.addEventListener("change", mettreAJourCompteur);
+      // ===== 5. Quand on coche ou décoche une case =====
+      function quandUneCaseChange() {
+        for (const caseACocher of cases) {
+          historique[cleAujourdhui][caseACocher.id] = caseACocher.checked;
+        }
+        sauvegarderHistorique(historique);
+        mettreAJourCompteur();
       }
+
+      for (const caseACocher of cases) {
+        caseACocher.addEventListener("change", quandUneCaseChange);
+      }
+
+      // Au démarrage : on affiche le bon compteur
+      mettreAJourCompteur();
     </script>
 </html>
