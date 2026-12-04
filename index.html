@@ -49,7 +49,13 @@
         color: #5a7d66;
         text-decoration: line-through;
       }
-    </style>
+          #compteur {
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        margin-top: 20px;
+      }
+        </style>
   </head>
   <body>
 
@@ -76,6 +82,44 @@
 
 
     </section>
+    <p id="compteur">0 / 3 habitudes faites</p>
 
   </body>
+    <script>
+      // 1. Afficher la date du jour
+      const aujourdhui = new Date();
+      const texteDate = aujourdhui.toLocaleDateString("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      });
+      document.getElementById("date-du-jour").textContent = texteDate;
+
+      // 2. Récupérer toutes les cases à cocher
+      const cases = document.querySelectorAll(".habitude input");
+
+      // 3. La fonction qui met à jour le compteur
+      function mettreAJourCompteur() {
+        let nombreFaites = 0;
+
+        for (const caseACocher of cases) {
+          if (caseACocher.checked) {
+            nombreFaites = nombreFaites + 1;
+          }
+        }
+
+        const compteur = document.getElementById("compteur");
+
+        if (nombreFaites === cases.length) {
+          compteur.textContent = "🎉 Bravo, journée parfaite !";
+        } else {
+          compteur.textContent = nombreFaites + " / " + cases.length + " habitudes faites";
+        }
+      }
+
+      // 4. Surveiller chaque case : quand on la coche, on met à jour le compteur
+      for (const caseACocher of cases) {
+        caseACocher.addEventListener("change", mettreAJourCompteur);
+      }
+    </script>
 </html>
