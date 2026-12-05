@@ -153,12 +153,20 @@
       .case-jour.vide {
         background-color: transparent;
       }
+                #encouragement {
+        background-color: #fff4d6;
+        padding: 12px 16px;
+        border-radius: 14px;
+        font-style: italic;
+        margin-bottom: 20px;
+      }
         </style>
   </head>
   <body>
 
     <h1>Mes habitudes ✨</h1>
     <p id="date-du-jour">Aujourd'hui</p>
+    <p id="encouragement"></p>
 
     <section id="liste-habitudes">
 
@@ -203,6 +211,28 @@
         month: "long"
       });
       document.getElementById("date-du-jour").textContent = texteDate;
+            // ===== 1 bis. Le message du jour =====
+      const MESSAGES = [
+        "Chaque petit pas compte. 🌱",
+        "10 minutes, c'est peu, mais tous les jours, c'est énorme. 💪",
+        "Tu n'as pas besoin d'être parfait, juste régulier. ✨",
+        "Aujourd'hui est une nouvelle page. 📖",
+        "Les grandes choses sont faites d'une série de petites choses. 🧱",
+        "Commence là où tu es, avec ce que tu as. 🚀",
+        "Une habitude, c'est un vote pour la personne que tu veux devenir. 🗳️",
+        "Fier de toi d'être là aujourd'hui. 🙌",
+        "Rater un jour, ça arrive. En rater deux, c'est le début d'une autre habitude. 😉",
+        "Le meilleur moment, c'est maintenant. ⏰"
+      ];
+
+      // Le numéro du jour depuis le 1er janvier 1970 (il augmente de 1 chaque jour)
+      const numeroDuJour = Math.round(
+        new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate()).getTime() / 86400000
+      );
+
+      // On choisit un message dans la liste grâce à ce numéro
+      const messageDuJour = MESSAGES[numeroDuJour % MESSAGES.length];
+      document.getElementById("encouragement").textContent = messageDuJour;
 
       // ===== 2. La mémoire (le carnet du navigateur) =====
       const NOM_DU_CARNET = "mes-habitudes";
