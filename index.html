@@ -107,6 +107,52 @@
         background-color: #eeeeee;
         color: #aaaaaa;
       }
+                #calendrier {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        background-color: white;
+        padding: 14px;
+        border-radius: 14px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+
+      .jour-semaine {
+        text-align: center;
+        font-size: 12px;
+        font-weight: bold;
+        color: #888888;
+      }
+
+      .case-jour {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 14px;
+        background-color: #f0f0f0;
+        color: #999999;
+      }
+
+      .case-jour.partiel {
+        background-color: #c8ebd4;
+        color: #2b2b2b;
+      }
+
+      .case-jour.parfait {
+        background-color: #2e9e5b;
+        color: white;
+        font-weight: bold;
+      }
+
+      .case-jour.aujourdhui {
+        outline: 2px solid #2b2b2b;
+      }
+
+      .case-jour.vide {
+        background-color: transparent;
+      }
         </style>
   </head>
   <body>
@@ -143,6 +189,8 @@
     </section>
     <p id="compteur">0 / 3 habitudes faites</p>
         <p id="parfaites"></p>
+        <h2 id="titre-calendrier">🗓️ Mon mois</h2>
+    <div id="calendrier"></div>
         <h2>Mes badges 🏅</h2>
     <section id="badges"></section>
 
@@ -301,6 +349,7 @@
           "⭐ Journées parfaites : " + parfaites;
 
         afficherBadges();
+        afficherCalendrier();
       }
 
       // ===== 6. Les badges =====
@@ -342,6 +391,67 @@
         }
       }
 
+      // ===== 6 bis. Le calendrier =====
+      const JOURS_SEMAINE = ["L", "M", "M", "J", "V", "S", "D"];
+
+      function afficherCalendrier() {
+        const zone = document.getElementById("calendrier");
+        zone.innerHTML = "";
+
+        // Le titre, par exemple "🗓️ décembre 2026"
+        const nomDuMois = aujourdhui.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+        document.getElementById("titre-calendrier").textContent = "🗓️ " + nomDuMois;
+
+        // La première ligne : L M M J V S D
+        for (const lettre of JOURS_SEMAINE) {
+          const entete = document.createElement("div");
+          entete.className = "jour-semaine";
+          entete.textContent = lettre;
+          zone.appendChild(entete);
+        }
+
+        const annee = aujourdhui.getFullYear();
+        const mois = aujourdhui.getMonth();
+        const premierDuMois = new Date(annee, mois, 1);
+        const nombreDeJours = new Date(annee, mois + 1, 0).getDate();
+
+        // Des cases vides au début, pour que le 1er tombe sous le bon jour
+        const decalage = (premierDuMois.getDay() + 6) % 7;
+        for (let i = 0; i < decalage; i++) {
+          const vide = document.createElement("div");
+          vide.className = "case-jour vide";
+          zone.appendChild(vide);
+        }
+
+        // Une case par jour du mois
+        for (let numero = 1; numero <= nombreDeJours; numero++) {
+          const date = new Date(annee, mois, numero);
+          const caseJour = document.createElement("div");
+          caseJour.className = "case-jour";
+          caseJour.textContent = numero;
+
+          // Combien d'habitudes ont été faites ce jour-là ?
+          let nombreFaites = 0;
+          for (const caseACocher of cases) {
+            if (faitLe(date, caseACocher.id)) {
+              nombreFaites++;
+            }
+          }
+
+          if (nombreFaites === cases.length) {
+            caseJour.classList.add("parfait");
+          } else if (nombreFaites > 0) {
+            caseJour.classList.add("partiel");
+          }
+
+          if (numero === aujourdhui.getDate()) {
+            caseJour.classList.add("aujourdhui");
+          }
+
+          zone.appendChild(caseJour);
+        }
+      }
+      
       // ===== 7. Quand on coche ou décoche une case =====
       function quandUneCaseChange() {
         for (const caseACocher of cases) {
