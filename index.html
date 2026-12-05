@@ -159,21 +159,18 @@
       // ===== 2. La mémoire (le carnet du navigateur) =====
       const NOM_DU_CARNET = "mes-habitudes";
 
-      // Lire le carnet
       function chargerHistorique() {
         const texte = localStorage.getItem(NOM_DU_CARNET);
         if (texte === null) {
-          return {}; // carnet vide : première utilisation
+          return {};
         }
         return JSON.parse(texte);
       }
 
-      // Écrire dans le carnet
       function sauvegarderHistorique(historique) {
         localStorage.setItem(NOM_DU_CARNET, JSON.stringify(historique));
       }
 
-      // Transformer une date en étiquette, par exemple "2026-12-05"
       function cleDuJour(date) {
         const annee = date.getFullYear();
         const mois = String(date.getMonth() + 1).padStart(2, "0");
@@ -184,7 +181,6 @@
       const historique = chargerHistorique();
       const cleAujourdhui = cleDuJour(aujourdhui);
 
-      // Si aujourd'hui n'a pas encore de page dans le carnet, on en crée une vide
       if (historique[cleAujourdhui] === undefined) {
         historique[cleAujourdhui] = {};
       }
@@ -192,7 +188,6 @@
       // ===== 3. Les cases à cocher =====
       const cases = document.querySelectorAll(".habitude input");
 
-      // Au démarrage : on remet les coches enregistrées pour aujourd'hui
       for (const caseACocher of cases) {
         caseACocher.checked = historique[cleAujourdhui][caseACocher.id] === true;
       }
@@ -216,32 +211,25 @@
         }
       }
 
-      // ===== 6. Les statistiques =====
-
-      // Est-ce que cette habitude a été faite ce jour-là ? (réponse : vrai ou faux)
+      // ===== 5. Les statistiques =====
       function faitLe(date, idHabitude) {
         const fiche = historique[cleDuJour(date)];
         return fiche !== undefined && fiche[idHabitude] === true;
       }
 
-      // Compter les jours d'affilée, en remontant le temps
       function calculerSerie(idHabitude) {
         const jour = new Date();
-
-        // Pas encore fait aujourd'hui ? On commence à compter à partir d'hier
         if (!faitLe(jour, idHabitude)) {
           jour.setDate(jour.getDate() - 1);
         }
-
         let serie = 0;
         while (faitLe(jour, idHabitude)) {
           serie = serie + 1;
-          jour.setDate(jour.getDate() - 1); // on recule d'un jour
+          jour.setDate(jour.getDate() - 1);
         }
         return serie;
       }
 
-      // Compter tous les jours réussis dans l'historique
       function compterJoursReussis(idHabitude) {
         let total = 0;
         for (const date in historique) {
@@ -251,39 +239,35 @@
         }
         return total;
       }
-      // Trouver la plus longue série de toute l'histoire
+
       function calculerRecord(idHabitude) {
         let record = 0;
-
         for (const cle in historique) {
           const jour = new Date(cle + "T12:00:00");
           const veille = new Date(jour);
           veille.setDate(veille.getDate() - 1);
 
-          // Un jour fait, alors que la veille ne l'était pas = le début d'une série
           if (faitLe(jour, idHabitude) && !faitLe(veille, idHabitude)) {
             let longueur = 0;
             while (faitLe(jour, idHabitude)) {
               longueur = longueur + 1;
-              jour.setDate(jour.getDate() + 1); // on avance d'un jour
+              jour.setDate(jour.getDate() + 1);
             }
             if (longueur > record) {
-              record = longueur; // nouveau record !
+              record = longueur;
             }
           }
         }
         return record;
       }
 
-      // Compter les jours où TOUTES les habitudes ont été faites
       function compterJourneesParfaites() {
         let total = 0;
-
         for (const cle in historique) {
           let toutesFaites = true;
           for (const caseACocher of cases) {
             if (historique[cle][caseACocher.id] !== true) {
-              toutesFaites = false; // une seule habitude manquée suffit
+              toutesFaites = false;
             }
           }
           if (toutesFaites) {
@@ -292,7 +276,7 @@
         }
         return total;
       }
-      // Écrire "1 jour" ou "3 jours" selon le nombre
+
       function enJours(nombre) {
         if (nombre > 1) {
           return nombre + " jours";
@@ -300,7 +284,6 @@
         return nombre + " jour";
       }
 
-      // Afficher les stats sous chaque habitude
       function afficherStatistiques() {
         for (const caseACocher of cases) {
           const id = caseACocher.id;
@@ -316,12 +299,11 @@
         const parfaites = compterJourneesParfaites();
         document.getElementById("parfaites").textContent =
           "⭐ Journées parfaites : " + parfaites;
+
         afficherBadges();
       }
-      // ===== 5. Quand on coche ou décoche une case =====
-            // ===== 7. Les badges =====
 
-      // La liste des paliers à atteindre
+      // ===== 6. Les badges =====
       const PALIERS = [
         { jours: 7,  emoji: "🥉", nom: "7 jours" },
         { jours: 21, emoji: "🥈", nom: "21 jours" },
@@ -330,55 +312,51 @@
 
       function afficherBadges() {
         const zone = document.getElementById("badges");
-        zone.innerHTML = ""; // on vide la zone avant de tout redessiner
+        zone.innerHTML = "";
 
         for (const caseACocher of cases) {
           const record = calculerRecord(caseACocher.id);
           const nomHabitude = caseACocher.closest(".habitude").querySelector(".nom").textContent;
 
-          // Fabriquer la carte de cette habitude
           const ligne = document.createElement("div");
           ligne.className = "ligne-badges";
 
-          // Fabriquer son titre
           const titre = document.createElement("div");
           titre.className = "titre";
           titre.textContent = nomHabitude;
           ligne.appendChild(titre);
 
-          // Fabriquer un badge pour chaque palier
           for (const palier of PALIERS) {
             const badge = document.createElement("span");
             badge.className = "badge";
-
             if (record >= palier.jours) {
-              badge.textContent = palier.emoji + " " + palier.nom; // gagné !
+              badge.textContent = palier.emoji + " " + palier.nom;
             } else {
-              badge.textContent = "🔒 " + palier.nom; // pas encore
+              badge.textContent = "🔒 " + palier.nom;
               badge.classList.add("verrouille");
             }
             ligne.appendChild(badge);
           }
 
-          zone.appendChild(ligne); // poser la carte terminée dans la page
+          zone.appendChild(ligne);
         }
       }
+
+      // ===== 7. Quand on coche ou décoche une case =====
       function quandUneCaseChange() {
         for (const caseACocher of cases) {
           historique[cleAujourdhui][caseACocher.id] = caseACocher.checked;
         }
         sauvegarderHistorique(historique);
         mettreAJourCompteur();
-              sauvegarderHistorique(historique);
-      mettreAJourCompteur();
-      afficherStatistiques();
-    }
+        afficherStatistiques();
+      }
 
       for (const caseACocher of cases) {
         caseACocher.addEventListener("change", quandUneCaseChange);
       }
 
-      // Au démarrage : on affiche le bon compteur
+      // ===== 8. Au démarrage =====
       mettreAJourCompteur();
       afficherStatistiques();
     </script>
