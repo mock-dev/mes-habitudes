@@ -231,6 +231,28 @@
         background-color: #eeeeee;
         color: #aaaaaa;
       }
+            #navigation-calendrier {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 32px;
+        margin-bottom: 12px;
+      }
+
+      #navigation-calendrier h2 {
+        margin: 0;
+      }
+
+      #navigation-calendrier button {
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        background-color: white;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -251,7 +273,11 @@
     <p id="compteur"></p>
     <p id="parfaites"></p>
 
-    <h2 id="titre-calendrier">🗓️ Mon mois</h2>
+    <div id="navigation-calendrier">
+      <button id="bouton-mois-precedent" type="button">◀</button>
+      <h2 id="titre-calendrier">🗓️ Mon mois</h2>
+      <button id="bouton-mois-suivant" type="button">▶</button>
+    </div>
     <div id="calendrier"></div>
 
     <h2>Mes badges 🏅</h2>
@@ -561,14 +587,17 @@
         }
       }
 
-      // ===== 8. Le calendrier =====
+           // ===== 8. Le calendrier =====
       const JOURS_SEMAINE = ["L", "M", "M", "J", "V", "S", "D"];
+
+      // Le mois affiché (on retient toujours le 1er du mois)
+      let moisAffiche = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), 1);
 
       function afficherCalendrier() {
         const zone = document.getElementById("calendrier");
         zone.innerHTML = "";
 
-        const nomDuMois = aujourdhui.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+        const nomDuMois = moisAffiche.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
         document.getElementById("titre-calendrier").textContent = "🗓️ " + nomDuMois;
 
         for (const lettre of JOURS_SEMAINE) {
@@ -578,8 +607,8 @@
           zone.appendChild(entete);
         }
 
-        const annee = aujourdhui.getFullYear();
-        const mois = aujourdhui.getMonth();
+        const annee = moisAffiche.getFullYear();
+        const mois = moisAffiche.getMonth();
         const premierDuMois = new Date(annee, mois, 1);
         const nombreDeJours = new Date(annee, mois + 1, 0).getDate();
 
@@ -609,7 +638,8 @@
             caseJour.classList.add("partiel");
           }
 
-          if (numero === aujourdhui.getDate()) {
+          // Le contour seulement sur le vrai jour d'aujourd'hui
+          if (cleDuJour(date) === cleAujourdhui) {
             caseJour.classList.add("aujourdhui");
           }
 
@@ -617,6 +647,17 @@
         }
       }
 
+      // Les flèches pour changer de mois
+      document.getElementById("bouton-mois-precedent").addEventListener("click", function () {
+        moisAffiche.setMonth(moisAffiche.getMonth() - 1);
+        afficherCalendrier();
+      });
+
+      document.getElementById("bouton-mois-suivant").addEventListener("click", function () {
+        moisAffiche.setMonth(moisAffiche.getMonth() + 1);
+        afficherCalendrier();
+      });
+      
       // ===== 9. Ajouter et supprimer des habitudes =====
       function ajouterHabitude(nom) {
         habitudes.push({
