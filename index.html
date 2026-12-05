@@ -48,13 +48,26 @@
       .habitude:has(input:checked) {
         background-color: #e3f5e9;
         color: #5a7d66;
-        text-decoration: line-through;
       }
           #compteur {
         text-align: center;
         font-size: 18px;
         font-weight: bold;
         margin-top: 20px;
+      }
+                .infos {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .stats {
+        font-size: 14px;
+        color: #888888;
+      }
+
+      .habitude:has(input:checked) .nom {
+        text-decoration: line-through;
       }
         </style>
   </head>
@@ -67,20 +80,27 @@
 
       <label class="habitude">
         <input type="checkbox" id="lecture">
-        📖 10 min de lecture
+        <div class="infos">
+          <span class="nom">📖 10 min de lecture</span>
+          <span class="stats" id="stats-lecture"></span>
+        </div>
       </label>
 
       <label class="habitude">
         <input type="checkbox" id="rangement">
-        🧹 10 min de rangement
+        <div class="infos">
+          <span class="nom">🧹 10 min de rangement</span>
+          <span class="stats" id="stats-rangement"></span>
+        </div>
       </label>
 
       <label class="habitude">
         <input type="checkbox" id="sport">
-        🏃 10 min de sport
+        <div class="infos">
+          <span class="nom">🏃 10 min de sport</span>
+          <span class="stats" id="stats-sport"></span>
+        </div>
       </label>
-
-
 
     </section>
     <p id="compteur">0 / 3 habitudes faites</p>
@@ -156,6 +176,61 @@
         }
       }
 
+      // ===== 6. Les statistiques =====
+
+      // Est-ce que cette habitude a été faite ce jour-là ? (réponse : vrai ou faux)
+      function faitLe(date, idHabitude) {
+        const fiche = historique[cleDuJour(date)];
+        return fiche !== undefined && fiche[idHabitude] === true;
+      }
+
+      // Compter les jours d'affilée, en remontant le temps
+      function calculerSerie(idHabitude) {
+        const jour = new Date();
+
+        // Pas encore fait aujourd'hui ? On commence à compter à partir d'hier
+        if (!faitLe(jour, idHabitude)) {
+          jour.setDate(jour.getDate() - 1);
+        }
+
+        let serie = 0;
+        while (faitLe(jour, idHabitude)) {
+          serie = serie + 1;
+          jour.setDate(jour.getDate() - 1); // on recule d'un jour
+        }
+        return serie;
+      }
+
+      // Compter tous les jours réussis dans l'historique
+      function compterJoursReussis(idHabitude) {
+        let total = 0;
+        for (const date in historique) {
+          if (historique[date][idHabitude] === true) {
+            total = total + 1;
+          }
+        }
+        return total;
+      }
+
+      // Écrire "1 jour" ou "3 jours" selon le nombre
+      function enJours(nombre) {
+        if (nombre > 1) {
+          return nombre + " jours";
+        }
+        return nombre + " jour";
+      }
+
+      // Afficher les stats sous chaque habitude
+      function afficherStatistiques() {
+        for (const caseACocher of cases) {
+          const id = caseACocher.id;
+          const serie = calculerSerie(id);
+          const total = compterJoursReussis(id);
+          document.getElementById("stats-" + id).textContent =
+            "🔥 Série : " + enJours(serie) + "  ·  ✅ Total : " + enJours(total);
+        }
+      }
+      
       // ===== 5. Quand on coche ou décoche une case =====
       function quandUneCaseChange() {
         for (const caseACocher of cases) {
@@ -163,6 +238,10 @@
         }
         sauvegarderHistorique(historique);
         mettreAJourCompteur();
+              sauvegarderHistorique(historique);
+      mettreAJourCompteur();
+      afficherStatistiques();
+    }
       }
 
       for (const caseACocher of cases) {
@@ -171,5 +250,8 @@
 
       // Au démarrage : on affiche le bon compteur
       mettreAJourCompteur();
+          mettreAJourCompteur();
+    afficherStatistiques();
+  </script>
     </script>
 </html>
