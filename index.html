@@ -71,6 +71,11 @@
       .habitude:has(input:checked) .nom {
         text-decoration: line-through;
       }
+             #parfaites {
+        text-align: center;
+        color: #888888;
+        margin-top: 4px;
+      }
         </style>
   </head>
   <body>
@@ -106,6 +111,7 @@
 
     </section>
     <p id="compteur">0 / 3 habitudes faites</p>
+        <p id="parfaites"></p>
 
   </body>
     <script>
@@ -213,7 +219,47 @@
         }
         return total;
       }
+      // Trouver la plus longue série de toute l'histoire
+      function calculerRecord(idHabitude) {
+        let record = 0;
 
+        for (const cle in historique) {
+          const jour = new Date(cle + "T12:00:00");
+          const veille = new Date(jour);
+          veille.setDate(veille.getDate() - 1);
+
+          // Un jour fait, alors que la veille ne l'était pas = le début d'une série
+          if (faitLe(jour, idHabitude) && !faitLe(veille, idHabitude)) {
+            let longueur = 0;
+            while (faitLe(jour, idHabitude)) {
+              longueur = longueur + 1;
+              jour.setDate(jour.getDate() + 1); // on avance d'un jour
+            }
+            if (longueur > record) {
+              record = longueur; // nouveau record !
+            }
+          }
+        }
+        return record;
+      }
+
+      // Compter les jours où TOUTES les habitudes ont été faites
+      function compterJourneesParfaites() {
+        let total = 0;
+
+        for (const cle in historique) {
+          let toutesFaites = true;
+          for (const caseACocher of cases) {
+            if (historique[cle][caseACocher.id] !== true) {
+              toutesFaites = false; // une seule habitude manquée suffit
+            }
+          }
+          if (toutesFaites) {
+            total = total + 1;
+          }
+        }
+        return total;
+      }
       // Écrire "1 jour" ou "3 jours" selon le nombre
       function enJours(nombre) {
         if (nombre > 1) {
@@ -227,12 +273,18 @@
         for (const caseACocher of cases) {
           const id = caseACocher.id;
           const serie = calculerSerie(id);
+          const record = calculerRecord(id);
           const total = compterJoursReussis(id);
           document.getElementById("stats-" + id).textContent =
-            "🔥 Série : " + enJours(serie) + "  ·  ✅ Total : " + enJours(total);
+            "🔥 Série : " + enJours(serie) +
+            "  ·  🏆 Record : " + enJours(record) +
+            "  ·  ✅ Total : " + enJours(total);
         }
+
+        const parfaites = compterJourneesParfaites();
+        document.getElementById("parfaites").textContent =
+          "⭐ Journées parfaites : " + parfaites;
       }
-      
       // ===== 5. Quand on coche ou décoche une case =====
       function quandUneCaseChange() {
         for (const caseACocher of cases) {
