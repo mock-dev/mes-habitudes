@@ -112,7 +112,39 @@
     </section>
     <p id="compteur">0 / 3 habitudes faites</p>
         <p id="parfaites"></p>
+        <h2>Mes badges 🏅</h2>
+    <section id="badges"></section>
+      h2 {
+        font-size: 20px;
+        margin-top: 32px;
+      }
 
+      .ligne-badges {
+        background-color: white;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+
+      .ligne-badges .titre {
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 6px 10px;
+        margin: 0 6px 6px 0;
+        border-radius: 20px;
+        background-color: #fff4d6;
+        font-size: 14px;
+      }
+
+      .badge.verrouille {
+        background-color: #eeeeee;
+        color: #aaaaaa;
+      }
   </body>
     <script>
       // ===== 1. La date du jour =====
@@ -284,8 +316,53 @@
         const parfaites = compterJourneesParfaites();
         document.getElementById("parfaites").textContent =
           "⭐ Journées parfaites : " + parfaites;
+        afficherBadges();
       }
       // ===== 5. Quand on coche ou décoche une case =====
+            // ===== 7. Les badges =====
+
+      // La liste des paliers à atteindre
+      const PALIERS = [
+        { jours: 7,  emoji: "🥉", nom: "7 jours" },
+        { jours: 21, emoji: "🥈", nom: "21 jours" },
+        { jours: 30, emoji: "🥇", nom: "30 jours" }
+      ];
+
+      function afficherBadges() {
+        const zone = document.getElementById("badges");
+        zone.innerHTML = ""; // on vide la zone avant de tout redessiner
+
+        for (const caseACocher of cases) {
+          const record = calculerRecord(caseACocher.id);
+          const nomHabitude = caseACocher.closest(".habitude").querySelector(".nom").textContent;
+
+          // Fabriquer la carte de cette habitude
+          const ligne = document.createElement("div");
+          ligne.className = "ligne-badges";
+
+          // Fabriquer son titre
+          const titre = document.createElement("div");
+          titre.className = "titre";
+          titre.textContent = nomHabitude;
+          ligne.appendChild(titre);
+
+          // Fabriquer un badge pour chaque palier
+          for (const palier of PALIERS) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+
+            if (record >= palier.jours) {
+              badge.textContent = palier.emoji + " " + palier.nom; // gagné !
+            } else {
+              badge.textContent = "🔒 " + palier.nom; // pas encore
+              badge.classList.add("verrouille");
+            }
+            ligne.appendChild(badge);
+          }
+
+          zone.appendChild(ligne); // poser la carte terminée dans la page
+        }
+      }
       function quandUneCaseChange() {
         for (const caseACocher of cases) {
           historique[cleAujourdhui][caseACocher.id] = caseACocher.checked;
