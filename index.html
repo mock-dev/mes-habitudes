@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mes habitudes</title>
-        <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
+    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2e9e5b">
-     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
-        <style>
+    <style>
       body {
         font-family: system-ui, sans-serif;
         background-color: #f5f3ef;
-        color: #8d97f6;
+        color: #2b2b2b;
         max-width: 480px;
         margin: 0 auto;
         padding: 24px 16px;
@@ -22,42 +22,63 @@
         margin-bottom: 4px;
       }
 
-      #date-du-jour {
-        color: #262323;
-        margin-top: 0;
-        margin-bottom: 24px;
+      h2 {
+        font-size: 20px;
+        margin-top: 32px;
       }
 
+      #date-du-jour {
+        color: #777777;
+        margin-top: 0;
+        margin-bottom: 16px;
+      }
+
+      #encouragement {
+        background-color: #fff4d6;
+        padding: 12px 16px;
+        border-radius: 14px;
+        font-style: italic;
+        margin-bottom: 20px;
+      }
+
+      /* ----- Les cartes des habitudes ----- */
       .habitude {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 10px;
         background-color: white;
         padding: 18px 16px;
         margin-bottom: 12px;
         border-radius: 14px;
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
         font-size: 18px;
+      }
+
+      .zone-cochable {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex: 1;
         cursor: pointer;
       }
 
-      .habitude input {
+      .zone-cochable input {
         width: 26px;
         height: 26px;
         accent-color: #2e9e5b;
+        flex-shrink: 0;
       }
 
       .habitude:has(input:checked) {
         background-color: #e3f5e9;
         color: #5a7d66;
       }
-          #compteur {
-        text-align: center;
-        font-size: 18px;
-        font-weight: bold;
-        margin-top: 20px;
+
+      .habitude:has(input:checked) .nom {
+        text-decoration: line-through;
       }
-                .infos {
+
+      .infos {
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -68,46 +89,75 @@
         color: #888888;
       }
 
-      .habitude:has(input:checked) .nom {
-        text-decoration: line-through;
+      /* ----- Le mode modification ----- */
+      .bouton-supprimer {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 22px;
+        cursor: pointer;
       }
-             #parfaites {
+
+      .mode-edition .bouton-supprimer {
+        display: block;
+      }
+
+      #formulaire-ajout {
+        display: none;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .mode-edition #formulaire-ajout {
+        display: flex;
+      }
+
+      #nouvelle-habitude {
+        flex: 1;
+        padding: 12px;
+        font-size: 16px;
+        border: 1px solid #dddddd;
+        border-radius: 10px;
+      }
+
+      #formulaire-ajout button {
+        padding: 12px 16px;
+        font-size: 16px;
+        border: none;
+        border-radius: 10px;
+        background-color: #2e9e5b;
+        color: white;
+        cursor: pointer;
+      }
+
+      #bouton-modifier {
+        display: block;
+        margin: 8px auto 0;
+        padding: 10px 16px;
+        font-size: 15px;
+        border: none;
+        border-radius: 10px;
+        background-color: #e8e4dc;
+        color: #2b2b2b;
+        cursor: pointer;
+      }
+
+      /* ----- Compteur et journées parfaites ----- */
+      #compteur {
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        margin-top: 20px;
+      }
+
+      #parfaites {
         text-align: center;
         color: #888888;
         margin-top: 4px;
       }
-                h2 {
-        font-size: 20px;
-        margin-top: 32px;
-      }
 
-      .ligne-badges {
-        background-color: white;
-        border-radius: 14px;
-        padding: 14px 16px;
-        margin-bottom: 10px;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-      }
-
-      .ligne-badges .titre {
-        font-weight: bold;
-        margin-bottom: 8px;
-      }
-
-      .badge {
-        display: inline-block;
-        padding: 6px 10px;
-        margin: 0 6px 6px 0;
-        border-radius: 20px;
-        background-color: #fff4d6;
-        font-size: 14px;
-      }
-
-      .badge.verrouille {
-        background-color: #eeeeee;
-        color: #aaaaaa;
-      }
-                #calendrier {
+      /* ----- Le calendrier ----- */
+      #calendrier {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
         gap: 6px;
@@ -153,14 +203,35 @@
       .case-jour.vide {
         background-color: transparent;
       }
-                #encouragement {
-        background-color: #fff4d6;
-        padding: 12px 16px;
+
+      /* ----- Les badges ----- */
+      .ligne-badges {
+        background-color: white;
         border-radius: 14px;
-        font-style: italic;
-        margin-bottom: 20px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
       }
-        </style>
+
+      .ligne-badges .titre {
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 6px 10px;
+        margin: 0 6px 6px 0;
+        border-radius: 20px;
+        background-color: #fff4d6;
+        font-size: 14px;
+      }
+
+      .badge.verrouille {
+        background-color: #eeeeee;
+        color: #aaaaaa;
+      }
+    </style>
   </head>
   <body>
 
@@ -168,38 +239,22 @@
     <p id="date-du-jour">Aujourd'hui</p>
     <p id="encouragement"></p>
 
-    <section id="liste-habitudes">
+    <form id="formulaire-ajout">
+      <input type="text" id="nouvelle-habitude" placeholder="Ex : 💧 Boire 1,5 L d'eau" maxlength="40">
+      <button type="submit">➕ Ajouter</button>
+    </form>
 
-      <label class="habitude">
-        <input type="checkbox" id="lecture">
-        <div class="infos">
-          <span class="nom">📖 10 min de lecture</span>
-          <span class="stats" id="stats-lecture"></span>
-        </div>
-      </label>
+    <section id="liste-habitudes"></section>
 
-      <label class="habitude">
-        <input type="checkbox" id="rangement">
-        <div class="infos">
-          <span class="nom">🧹 10 min de rangement</span>
-          <span class="stats" id="stats-rangement"></span>
-        </div>
-      </label>
+    <button id="bouton-modifier" type="button">✏️ Modifier mes habitudes</button>
 
-      <label class="habitude">
-        <input type="checkbox" id="sport">
-        <div class="infos">
-          <span class="nom">🏃 10 min de sport</span>
-          <span class="stats" id="stats-sport"></span>
-        </div>
-      </label>
+    <p id="compteur"></p>
+    <p id="parfaites"></p>
 
-    </section>
-    <p id="compteur">0 / 3 habitudes faites</p>
-        <p id="parfaites"></p>
-        <h2 id="titre-calendrier">🗓️ Mon mois</h2>
+    <h2 id="titre-calendrier">🗓️ Mon mois</h2>
     <div id="calendrier"></div>
-        <h2>Mes badges 🏅</h2>
+
+    <h2>Mes badges 🏅</h2>
     <section id="badges"></section>
 
     <script>
@@ -211,7 +266,8 @@
         month: "long"
       });
       document.getElementById("date-du-jour").textContent = texteDate;
-            // ===== 1 bis. Le message du jour =====
+
+      // ===== 1 bis. Le message du jour =====
       const MESSAGES = [
         "Chaque petit pas compte. 🌱",
         "10 minutes, c'est peu, mais tous les jours, c'est énorme. 💪",
@@ -225,16 +281,12 @@
         "Le meilleur moment, c'est maintenant. ⏰"
       ];
 
-      // Le numéro du jour depuis le 1er janvier 1970 (il augmente de 1 chaque jour)
       const numeroDuJour = Math.round(
         new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate()).getTime() / 86400000
       );
+      document.getElementById("encouragement").textContent = MESSAGES[numeroDuJour % MESSAGES.length];
 
-      // On choisit un message dans la liste grâce à ce numéro
-      const messageDuJour = MESSAGES[numeroDuJour % MESSAGES.length];
-      document.getElementById("encouragement").textContent = messageDuJour;
-
-      // ===== 2. La mémoire (le carnet du navigateur) =====
+      // ===== 2. La mémoire des coches (le carnet du navigateur) =====
       const NOM_DU_CARNET = "mes-habitudes";
 
       function chargerHistorique() {
@@ -245,7 +297,7 @@
         return JSON.parse(texte);
       }
 
-      function sauvegarderHistorique(historique) {
+      function sauvegarderHistorique() {
         localStorage.setItem(NOM_DU_CARNET, JSON.stringify(historique));
       }
 
@@ -263,33 +315,122 @@
         historique[cleAujourdhui] = {};
       }
 
-      // ===== 3. Les cases à cocher =====
-      const cases = document.querySelectorAll(".habitude input");
+      // ===== 3. La liste des habitudes (elle aussi dans le carnet) =====
+      const NOM_DE_LA_LISTE = "mes-habitudes-liste";
 
-      for (const caseACocher of cases) {
-        caseACocher.checked = historique[cleAujourdhui][caseACocher.id] === true;
+      // La liste de départ, utilisée seulement la toute première fois
+      const HABITUDES_DE_DEPART = [
+        { id: "lecture",   nom: "📖 10 min de lecture",   creeLe: "2000-01-01" },
+        { id: "rangement", nom: "🧹 10 min de rangement", creeLe: "2000-01-01" },
+        { id: "sport",     nom: "🏃 10 min de sport",     creeLe: "2000-01-01" }
+      ];
+
+      function chargerHabitudes() {
+        const texte = localStorage.getItem(NOM_DE_LA_LISTE);
+        if (texte === null) {
+          return HABITUDES_DE_DEPART;
+        }
+        return JSON.parse(texte);
       }
 
-      // ===== 4. Le compteur =====
+      function sauvegarderHabitudes() {
+        localStorage.setItem(NOM_DE_LA_LISTE, JSON.stringify(habitudes));
+      }
+
+      const habitudes = chargerHabitudes();
+
+      // Les habitudes qui existaient déjà ce jour-là
+      // (une habitude ajoutée aujourd'hui ne compte pas pour les jours passés)
+      function habitudesActivesLe(cle) {
+        const actives = [];
+        for (const habitude of habitudes) {
+          if (habitude.creeLe <= cle) {
+            actives.push(habitude);
+          }
+        }
+        return actives;
+      }
+
+      // ===== 4. Dessiner la liste des habitudes =====
+      function afficherHabitudes() {
+        const zone = document.getElementById("liste-habitudes");
+        zone.innerHTML = "";
+
+        for (const habitude of habitudes) {
+          // La carte
+          const carte = document.createElement("div");
+          carte.className = "habitude";
+
+          // La zone qu'on touche pour cocher
+          const zoneCochable = document.createElement("label");
+          zoneCochable.className = "zone-cochable";
+
+          const caseACocher = document.createElement("input");
+          caseACocher.type = "checkbox";
+          caseACocher.checked = historique[cleAujourdhui][habitude.id] === true;
+          caseACocher.addEventListener("change", function () {
+            historique[cleAujourdhui][habitude.id] = caseACocher.checked;
+            sauvegarderHistorique();
+            toutRafraichir();
+          });
+
+          const infos = document.createElement("div");
+          infos.className = "infos";
+
+          const nom = document.createElement("span");
+          nom.className = "nom";
+          nom.textContent = habitude.nom;
+
+          const stats = document.createElement("span");
+          stats.className = "stats";
+          stats.id = "stats-" + habitude.id;
+
+          infos.appendChild(nom);
+          infos.appendChild(stats);
+          zoneCochable.appendChild(caseACocher);
+          zoneCochable.appendChild(infos);
+
+          // Le bouton poubelle (visible seulement en mode modification)
+          const boutonSupprimer = document.createElement("button");
+          boutonSupprimer.type = "button";
+          boutonSupprimer.className = "bouton-supprimer";
+          boutonSupprimer.textContent = "🗑️";
+          boutonSupprimer.addEventListener("click", function () {
+            supprimerHabitude(habitude);
+          });
+
+          carte.appendChild(zoneCochable);
+          carte.appendChild(boutonSupprimer);
+          zone.appendChild(carte);
+        }
+      }
+
+      // ===== 5. Le compteur =====
       function mettreAJourCompteur() {
+        const compteur = document.getElementById("compteur");
+
+        if (habitudes.length === 0) {
+          compteur.textContent = "✏️ Ajoute ta première habitude !";
+          return;
+        }
+
         let nombreFaites = 0;
-        for (const caseACocher of cases) {
-          if (caseACocher.checked) {
-            nombreFaites = nombreFaites + 1;
+        for (const habitude of habitudes) {
+          if (historique[cleAujourdhui][habitude.id] === true) {
+            nombreFaites++;
           }
         }
 
-        const compteur = document.getElementById("compteur");
-        if (nombreFaites === cases.length) {
+        if (nombreFaites === habitudes.length) {
           compteur.textContent = "🎉 Bravo, journée parfaite !";
         } else if (nombreFaites === 0) {
           compteur.textContent = "C'est parti ! 💪";
         } else {
-          compteur.textContent = nombreFaites + " / " + cases.length + " habitudes faites";
+          compteur.textContent = nombreFaites + " / " + habitudes.length + " habitudes faites";
         }
       }
 
-      // ===== 5. Les statistiques =====
+      // ===== 6. Les statistiques =====
       function faitLe(date, idHabitude) {
         const fiche = historique[cleDuJour(date)];
         return fiche !== undefined && fiche[idHabitude] === true;
@@ -302,7 +443,7 @@
         }
         let serie = 0;
         while (faitLe(jour, idHabitude)) {
-          serie = serie + 1;
+          serie++;
           jour.setDate(jour.getDate() - 1);
         }
         return serie;
@@ -310,9 +451,9 @@
 
       function compterJoursReussis(idHabitude) {
         let total = 0;
-        for (const date in historique) {
-          if (historique[date][idHabitude] === true) {
-            total = total + 1;
+        for (const cle in historique) {
+          if (historique[cle][idHabitude] === true) {
+            total++;
           }
         }
         return total;
@@ -328,7 +469,7 @@
           if (faitLe(jour, idHabitude) && !faitLe(veille, idHabitude)) {
             let longueur = 0;
             while (faitLe(jour, idHabitude)) {
-              longueur = longueur + 1;
+              longueur++;
               jour.setDate(jour.getDate() + 1);
             }
             if (longueur > record) {
@@ -339,17 +480,25 @@
         return record;
       }
 
+      // Une journée est parfaite si toutes les habitudes qui existaient ce jour-là ont été faites
+      function estParfaite(date) {
+        const actives = habitudesActivesLe(cleDuJour(date));
+        if (actives.length === 0) {
+          return false;
+        }
+        for (const habitude of actives) {
+          if (!faitLe(date, habitude.id)) {
+            return false;
+          }
+        }
+        return true;
+      }
+
       function compterJourneesParfaites() {
         let total = 0;
         for (const cle in historique) {
-          let toutesFaites = true;
-          for (const caseACocher of cases) {
-            if (historique[cle][caseACocher.id] !== true) {
-              toutesFaites = false;
-            }
-          }
-          if (toutesFaites) {
-            total = total + 1;
+          if (estParfaite(new Date(cle + "T12:00:00"))) {
+            total++;
           }
         }
         return total;
@@ -363,26 +512,18 @@
       }
 
       function afficherStatistiques() {
-        for (const caseACocher of cases) {
-          const id = caseACocher.id;
-          const serie = calculerSerie(id);
-          const record = calculerRecord(id);
-          const total = compterJoursReussis(id);
-          document.getElementById("stats-" + id).textContent =
-            "🔥 Série : " + enJours(serie) +
-            "  ·  🏆 Record : " + enJours(record) +
-            "  ·  ✅ Total : " + enJours(total);
+        for (const habitude of habitudes) {
+          document.getElementById("stats-" + habitude.id).textContent =
+            "🔥 Série : " + enJours(calculerSerie(habitude.id)) +
+            "  ·  🏆 Record : " + enJours(calculerRecord(habitude.id)) +
+            "  ·  ✅ Total : " + enJours(compterJoursReussis(habitude.id));
         }
 
-        const parfaites = compterJourneesParfaites();
         document.getElementById("parfaites").textContent =
-          "⭐ Journées parfaites : " + parfaites;
-
-        afficherBadges();
-        afficherCalendrier();
+          "⭐ Journées parfaites : " + compterJourneesParfaites();
       }
 
-      // ===== 6. Les badges =====
+      // ===== 7. Les badges =====
       const PALIERS = [
         { jours: 7,  emoji: "🥉", nom: "7 jours" },
         { jours: 21, emoji: "🥈", nom: "21 jours" },
@@ -393,16 +534,15 @@
         const zone = document.getElementById("badges");
         zone.innerHTML = "";
 
-        for (const caseACocher of cases) {
-          const record = calculerRecord(caseACocher.id);
-          const nomHabitude = caseACocher.closest(".habitude").querySelector(".nom").textContent;
+        for (const habitude of habitudes) {
+          const record = calculerRecord(habitude.id);
 
           const ligne = document.createElement("div");
           ligne.className = "ligne-badges";
 
           const titre = document.createElement("div");
           titre.className = "titre";
-          titre.textContent = nomHabitude;
+          titre.textContent = habitude.nom;
           ligne.appendChild(titre);
 
           for (const palier of PALIERS) {
@@ -421,18 +561,16 @@
         }
       }
 
-      // ===== 6 bis. Le calendrier =====
+      // ===== 8. Le calendrier =====
       const JOURS_SEMAINE = ["L", "M", "M", "J", "V", "S", "D"];
 
       function afficherCalendrier() {
         const zone = document.getElementById("calendrier");
         zone.innerHTML = "";
 
-        // Le titre, par exemple "🗓️ décembre 2026"
         const nomDuMois = aujourdhui.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
         document.getElementById("titre-calendrier").textContent = "🗓️ " + nomDuMois;
 
-        // La première ligne : L M M J V S D
         for (const lettre of JOURS_SEMAINE) {
           const entete = document.createElement("div");
           entete.className = "jour-semaine";
@@ -445,7 +583,6 @@
         const premierDuMois = new Date(annee, mois, 1);
         const nombreDeJours = new Date(annee, mois + 1, 0).getDate();
 
-        // Des cases vides au début, pour que le 1er tombe sous le bon jour
         const decalage = (premierDuMois.getDay() + 6) % 7;
         for (let i = 0; i < decalage; i++) {
           const vide = document.createElement("div");
@@ -453,24 +590,22 @@
           zone.appendChild(vide);
         }
 
-        // Une case par jour du mois
         for (let numero = 1; numero <= nombreDeJours; numero++) {
           const date = new Date(annee, mois, numero);
           const caseJour = document.createElement("div");
           caseJour.className = "case-jour";
           caseJour.textContent = numero;
 
-          // Combien d'habitudes ont été faites ce jour-là ?
-          let nombreFaites = 0;
-          for (const caseACocher of cases) {
-            if (faitLe(date, caseACocher.id)) {
-              nombreFaites++;
+          let auMoinsUne = false;
+          for (const habitude of habitudes) {
+            if (faitLe(date, habitude.id)) {
+              auMoinsUne = true;
             }
           }
 
-          if (nombreFaites === cases.length) {
+          if (estParfaite(date)) {
             caseJour.classList.add("parfait");
-          } else if (nombreFaites > 0) {
+          } else if (auMoinsUne) {
             caseJour.classList.add("partiel");
           }
 
@@ -481,25 +616,66 @@
           zone.appendChild(caseJour);
         }
       }
-      
-      // ===== 7. Quand on coche ou décoche une case =====
-      function quandUneCaseChange() {
-        for (const caseACocher of cases) {
-          historique[cleAujourdhui][caseACocher.id] = caseACocher.checked;
+
+      // ===== 9. Ajouter et supprimer des habitudes =====
+      function ajouterHabitude(nom) {
+        habitudes.push({
+          id: "h" + Date.now(),
+          nom: nom,
+          creeLe: cleAujourdhui
+        });
+        sauvegarderHabitudes();
+        afficherHabitudes();
+        toutRafraichir();
+      }
+
+      function supprimerHabitude(habitude) {
+        const confirmation = confirm("Supprimer « " + habitude.nom + " » ?");
+        if (!confirmation) {
+          return;
         }
-        sauvegarderHistorique(historique);
+        const position = habitudes.indexOf(habitude);
+        habitudes.splice(position, 1);
+        sauvegarderHabitudes();
+        afficherHabitudes();
+        toutRafraichir();
+      }
+
+      // Quand on valide le formulaire d'ajout
+      document.getElementById("formulaire-ajout").addEventListener("submit", function (evenement) {
+        evenement.preventDefault(); // empêche la page de se recharger
+        const champ = document.getElementById("nouvelle-habitude");
+        const nom = champ.value.trim();
+        if (nom === "") {
+          return;
+        }
+        ajouterHabitude(nom);
+        champ.value = "";
+      });
+
+      // Le bouton qui active ou désactive le mode modification
+      const boutonModifier = document.getElementById("bouton-modifier");
+      boutonModifier.addEventListener("click", function () {
+        document.body.classList.toggle("mode-edition");
+        if (document.body.classList.contains("mode-edition")) {
+          boutonModifier.textContent = "✅ Terminé";
+        } else {
+          boutonModifier.textContent = "✏️ Modifier mes habitudes";
+        }
+      });
+
+      // ===== 10. Tout mettre à jour =====
+      function toutRafraichir() {
         mettreAJourCompteur();
         afficherStatistiques();
+        afficherBadges();
+        afficherCalendrier();
       }
 
-      for (const caseACocher of cases) {
-        caseACocher.addEventListener("change", quandUneCaseChange);
-      }
-
-      // ===== 8. Au démarrage =====
-      mettreAJourCompteur();
-      afficherStatistiques();
+      // Au démarrage
+      afficherHabitudes();
+      toutRafraichir();
     </script>
 
-     </body>
+  </body>
 </html>
