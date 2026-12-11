@@ -157,6 +157,29 @@
       }
 
       /* ----- Le calendrier ----- */
+      #navigation-calendrier {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 32px;
+        margin-bottom: 12px;
+      }
+
+      #navigation-calendrier h2 {
+        margin: 0;
+      }
+
+      #navigation-calendrier button {
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        background-color: white;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+      }
+
       #calendrier {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
@@ -204,6 +227,58 @@
         background-color: transparent;
       }
 
+      /* ----- Le panneau pour modifier un jour ----- */
+      .case-jour.cliquable {
+        cursor: pointer;
+      }
+
+      .case-jour.selectionne {
+        outline: 3px solid #2e9e5b;
+      }
+
+      #panneau-jour {
+        display: none;
+        background-color: white;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-top: 10px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+
+      #panneau-jour.ouvert {
+        display: block;
+      }
+
+      .entete-panneau {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: bold;
+        margin-bottom: 6px;
+      }
+
+      .entete-panneau button {
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+      }
+
+      .ligne-panneau {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .ligne-panneau input {
+        width: 22px;
+        height: 22px;
+        accent-color: #2e9e5b;
+      }
+
       /* ----- Les badges ----- */
       .ligne-badges {
         background-color: white;
@@ -231,28 +306,6 @@
         background-color: #eeeeee;
         color: #aaaaaa;
       }
-            #navigation-calendrier {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 32px;
-        margin-bottom: 12px;
-      }
-
-      #navigation-calendrier h2 {
-        margin: 0;
-      }
-
-      #navigation-calendrier button {
-        width: 44px;
-        height: 44px;
-        font-size: 18px;
-        border: none;
-        border-radius: 10px;
-        background-color: white;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-        cursor: pointer;
-      }
     </style>
   </head>
   <body>
@@ -279,6 +332,7 @@
       <button id="bouton-mois-suivant" type="button">▶</button>
     </div>
     <div id="calendrier"></div>
+    <div id="panneau-jour"></div>
 
     <h2>Mes badges 🏅</h2>
     <section id="badges"></section>
@@ -587,7 +641,7 @@
         }
       }
 
-           // ===== 8. Le calendrier =====
+      // ===== 8. Le calendrier =====
       const JOURS_SEMAINE = ["L", "M", "M", "J", "V", "S", "D"];
 
       // Le mois affiché (on retient toujours le 1er du mois)
@@ -639,8 +693,21 @@
           }
 
           // Le contour seulement sur le vrai jour d'aujourd'hui
-          if (cleDuJour(date) === cleAujourdhui) {
+          const cle = cleDuJour(date);
+          if (cle === cleAujourdhui) {
             caseJour.classList.add("aujourdhui");
+          }
+
+          // Les jours passés et aujourd'hui peuvent être touchés pour être modifiés
+          if (cle <= cleAujourdhui) {
+            caseJour.classList.add("cliquable");
+            caseJour.addEventListener("click", function () {
+              choisirJour(cle);
+            });
+          }
+
+          if (cle === jourSelectionne) {
+            caseJour.classList.add("selectionne");
           }
 
           zone.appendChild(caseJour);
@@ -657,7 +724,90 @@
         moisAffiche.setMonth(moisAffiche.getMonth() + 1);
         afficherCalendrier();
       });
-      
+
+      // ===== 8 bis. Modifier un jour passé =====
+      let jourSelectionne = null; // aucun jour choisi au départ
+
+      function choisirJour(cle) {
+        if (jourSelectionne === cle) {
+          jourSelectionne = null; // toucher le même jour referme le panneau
+        } else {
+          jourSelectionne = cle;
+        }
+        afficherPanneau();
+        afficherCalendrier();
+      }
+
+      function afficherPanneau() {
+        const panneau = document.getElementById("panneau-jour");
+        panneau.innerHTML = "";
+
+        if (jourSelectionne === null) {
+          panneau.classList.remove("ouvert");
+          return;
+        }
+        panneau.classList.add("ouvert");
+
+        const date = new Date(jourSelectionne + "T12:00:00");
+
+        // L'en-tête : la date et un bouton pour fermer
+        const entete = document.createElement("div");
+        entete.className = "entete-panneau";
+        const titre = document.createElement("span");
+        titre.textContent = "✏️ " + date.toLocaleDateString("fr-FR", {
+          weekday: "long",
+          day: "numeric",
+          month: "long"
+        });
+        const boutonFermer = document.createElement("button");
+        boutonFermer.type = "button";
+        boutonFermer.textContent = "✖";
+        boutonFermer.addEventListener("click", function () {
+          choisirJour(jourSelectionne);
+        });
+        entete.appendChild(titre);
+        entete.appendChild(boutonFermer);
+        panneau.appendChild(entete);
+
+        const actives = habitudesActivesLe(jourSelectionne);
+        if (actives.length === 0) {
+          const rien = document.createElement("p");
+          rien.textContent = "Aucune habitude n'existait ce jour-là.";
+          panneau.appendChild(rien);
+          return;
+        }
+
+        // Une case à cocher par habitude
+        for (const habitude of actives) {
+          const ligne = document.createElement("label");
+          ligne.className = "ligne-panneau";
+
+          const caseACocher = document.createElement("input");
+          caseACocher.type = "checkbox";
+          caseACocher.checked = faitLe(date, habitude.id);
+
+          const cleDuPanneau = jourSelectionne;
+          caseACocher.addEventListener("change", function () {
+            if (historique[cleDuPanneau] === undefined) {
+              historique[cleDuPanneau] = {};
+            }
+            historique[cleDuPanneau][habitude.id] = caseACocher.checked;
+            sauvegarderHistorique();
+            if (cleDuPanneau === cleAujourdhui) {
+              afficherHabitudes(); // aujourd'hui : on met aussi à jour la liste du haut
+            }
+            toutRafraichir();
+          });
+
+          const nom = document.createElement("span");
+          nom.textContent = habitude.nom;
+
+          ligne.appendChild(caseACocher);
+          ligne.appendChild(nom);
+          panneau.appendChild(ligne);
+        }
+      }
+
       // ===== 9. Ajouter et supprimer des habitudes =====
       function ajouterHabitude(nom) {
         habitudes.push({
@@ -711,7 +861,17 @@
         afficherStatistiques();
         afficherBadges();
         afficherCalendrier();
+        afficherPanneau();
       }
+
+      // ===== 11. Changement de jour =====
+      // Sur téléphone, une appli peut rester ouverte en arrière-plan pendant des heures.
+      // Quand on y revient, si on a changé de jour, on recharge la page pour repartir sur le bon jour.
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && cleDuJour(new Date()) !== cleAujourdhui) {
+          location.reload();
+        }
+      });
 
       // Au démarrage
       afficherHabitudes();
