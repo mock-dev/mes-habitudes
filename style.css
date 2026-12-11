@@ -1,0 +1,376 @@
+/* ===== Mes habitudes : l'apparence ===== */
+
+body {
+  font-family: system-ui, sans-serif;
+  background-color: #f5f3ef;
+  color: #2b2b2b;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+h1 {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+h2 {
+  font-size: 20px;
+  margin-top: 32px;
+}
+
+#date-du-jour {
+  color: #777777;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+#encouragement {
+  background-color: #fff4d6;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+
+/* ----- Les cartes des habitudes ----- */
+.habitude {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: white;
+  padding: 18px 16px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  font-size: 18px;
+}
+
+.zone-cochable {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  cursor: pointer;
+}
+
+.zone-cochable input {
+  width: 26px;
+  height: 26px;
+  accent-color: #2e9e5b;
+  flex-shrink: 0;
+}
+
+.habitude:has(input:checked) {
+  background-color: #e3f5e9;
+  color: #5a7d66;
+}
+
+.habitude:has(input:checked) .nom {
+  text-decoration: line-through;
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stats {
+  font-size: 14px;
+  color: #888888;
+}
+
+/* ----- Le mode modification ----- */
+.bouton-supprimer {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.mode-edition .bouton-supprimer {
+  display: block;
+}
+
+#formulaire-ajout {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#objectif-nouvelle {
+  flex: 1;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #dddddd;
+  border-radius: 10px;
+  background-color: white;
+}
+
+.choix-objectif {
+  display: none;
+  font-size: 15px;
+  padding: 6px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  background-color: white;
+}
+
+.mode-edition .choix-objectif {
+  display: block;
+}
+
+.mode-edition #formulaire-ajout {
+  display: flex;
+}
+
+#nouvelle-habitude {
+  flex: 1 1 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #dddddd;
+  border-radius: 10px;
+}
+
+#formulaire-ajout button {
+  padding: 12px 16px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  background-color: #2e9e5b;
+  color: white;
+  cursor: pointer;
+}
+
+#bouton-modifier {
+  display: block;
+  margin: 8px auto 0;
+  padding: 10px 16px;
+  font-size: 15px;
+  border: none;
+  border-radius: 10px;
+  background-color: #e8e4dc;
+  color: #2b2b2b;
+  cursor: pointer;
+}
+
+/* ----- Compteur et journées parfaites ----- */
+#compteur {
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+#parfaites {
+  text-align: center;
+  color: #888888;
+  margin-top: 4px;
+}
+
+/* ----- Le calendrier ----- */
+#navigation-calendrier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 32px;
+  margin-bottom: 12px;
+}
+
+#navigation-calendrier h2 {
+  margin: 0;
+}
+
+#navigation-calendrier button {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  background-color: white;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+#calendrier {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  background-color: white;
+  padding: 14px;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.jour-semaine {
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: #888888;
+}
+
+.case-jour {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 14px;
+  background-color: #f0f0f0;
+  color: #999999;
+}
+
+.case-jour.partiel {
+  background-color: #c8ebd4;
+  color: #2b2b2b;
+}
+
+.case-jour.parfait {
+  background-color: #2e9e5b;
+  color: white;
+  font-weight: bold;
+}
+
+.case-jour.aujourdhui {
+  outline: 2px solid #2b2b2b;
+}
+
+.case-jour.vide {
+  background-color: transparent;
+}
+
+/* ----- Le panneau pour modifier un jour ----- */
+.case-jour.cliquable {
+  cursor: pointer;
+}
+
+.case-jour.selectionne {
+  outline: 3px solid #2e9e5b;
+}
+
+#panneau-jour {
+  display: none;
+  background-color: white;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+#panneau-jour.ouvert {
+  display: block;
+}
+
+.entete-panneau {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.entete-panneau button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.ligne-panneau {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.ligne-panneau input {
+  width: 22px;
+  height: 22px;
+  accent-color: #2e9e5b;
+}
+
+/* ----- Les bilans ----- */
+.bilan {
+  background-color: white;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+#bilan-mois {
+  margin-top: 10px;
+}
+
+.titre-bilan {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.ligne-bilan {
+  margin-bottom: 12px;
+}
+
+.ligne-bilan .haut {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.barre {
+  height: 10px;
+  background-color: #eeeeee;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.remplissage {
+  height: 100%;
+  background-color: #8fd1a8;
+  border-radius: 5px;
+}
+
+.remplissage.atteint {
+  background-color: #2e9e5b;
+}
+
+.resume-bilan {
+  text-align: center;
+  color: #888888;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* ----- Les badges ----- */
+.ligne-badges {
+  background-color: white;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.ligne-badges .titre {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 10px;
+  margin: 0 6px 6px 0;
+  border-radius: 20px;
+  background-color: #fff4d6;
+  font-size: 14px;
+}
+
+.badge.verrouille {
+  background-color: #eeeeee;
+  color: #aaaaaa;
+}
