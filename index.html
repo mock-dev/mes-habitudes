@@ -104,8 +104,31 @@
 
       #formulaire-ajout {
         display: none;
+        flex-wrap: wrap;
         gap: 8px;
         margin-bottom: 12px;
+      }
+
+      #objectif-nouvelle {
+        flex: 1;
+        padding: 10px;
+        font-size: 16px;
+        border: 1px solid #dddddd;
+        border-radius: 10px;
+        background-color: white;
+      }
+
+      .choix-objectif {
+        display: none;
+        font-size: 15px;
+        padding: 6px;
+        border: 1px solid #dddddd;
+        border-radius: 8px;
+        background-color: white;
+      }
+
+      .mode-edition .choix-objectif {
+        display: block;
       }
 
       .mode-edition #formulaire-ajout {
@@ -113,7 +136,7 @@
       }
 
       #nouvelle-habitude {
-        flex: 1;
+        flex: 1 1 100%;
         padding: 12px;
         font-size: 16px;
         border: 1px solid #dddddd;
@@ -279,6 +302,59 @@
         accent-color: #2e9e5b;
       }
 
+      /* ----- Les bilans ----- */
+      .bilan {
+        background-color: white;
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+
+      #bilan-mois {
+        margin-top: 10px;
+      }
+
+      .titre-bilan {
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .ligne-bilan {
+        margin-bottom: 12px;
+      }
+
+      .ligne-bilan .haut {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 15px;
+        margin-bottom: 4px;
+      }
+
+      .barre {
+        height: 10px;
+        background-color: #eeeeee;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+
+      .remplissage {
+        height: 100%;
+        background-color: #8fd1a8;
+        border-radius: 5px;
+      }
+
+      .remplissage.atteint {
+        background-color: #2e9e5b;
+      }
+
+      .resume-bilan {
+        text-align: center;
+        color: #888888;
+        font-size: 14px;
+        margin-top: 4px;
+      }
+
       /* ----- Les badges ----- */
       .ligne-badges {
         background-color: white;
@@ -316,6 +392,15 @@
 
     <form id="formulaire-ajout">
       <input type="text" id="nouvelle-habitude" placeholder="Ex : 💧 Boire 1,5 L d'eau" maxlength="40">
+      <select id="objectif-nouvelle">
+        <option value="7">Tous les jours</option>
+        <option value="6">6 fois / semaine</option>
+        <option value="5">5 fois / semaine</option>
+        <option value="4">4 fois / semaine</option>
+        <option value="3">3 fois / semaine</option>
+        <option value="2">2 fois / semaine</option>
+        <option value="1">1 fois / semaine</option>
+      </select>
       <button type="submit">➕ Ajouter</button>
     </form>
 
@@ -326,6 +411,9 @@
     <p id="compteur"></p>
     <p id="parfaites"></p>
 
+    <h2 id="titre-bilan-semaine">📊 Cette semaine</h2>
+    <div id="bilan-semaine" class="bilan"></div>
+
     <div id="navigation-calendrier">
       <button id="bouton-mois-precedent" type="button">◀</button>
       <h2 id="titre-calendrier">🗓️ Mon mois</h2>
@@ -333,6 +421,7 @@
     </div>
     <div id="calendrier"></div>
     <div id="panneau-jour"></div>
+    <div id="bilan-mois" class="bilan"></div>
 
     <h2>Mes badges 🏅</h2>
     <section id="badges"></section>
@@ -399,18 +488,34 @@
       const NOM_DE_LA_LISTE = "mes-habitudes-liste";
 
       // La liste de départ, utilisée seulement la toute première fois
+      // objectif = nombre de jours par semaine (7 = tous les jours)
       const HABITUDES_DE_DEPART = [
-        { id: "lecture",   nom: "📖 10 min de lecture",   creeLe: "2000-01-01" },
-        { id: "rangement", nom: "🧹 10 min de rangement", creeLe: "2000-01-01" },
-        { id: "sport",     nom: "🏃 10 min de sport",     creeLe: "2000-01-01" }
+        { id: "lecture",   nom: "📖 10 min de lecture",   creeLe: "2000-01-01", objectif: 5 },
+        { id: "rangement", nom: "🧹 10 min de rangement", creeLe: "2000-01-01", objectif: 5 },
+        { id: "sport",     nom: "🏃 10 min de sport",     creeLe: "2000-01-01", objectif: 3 }
       ];
+
+      // Les objectifs de départ, pour les habitudes enregistrées avant cette version
+      const OBJECTIFS_DE_DEPART = { lecture: 5, rangement: 5, sport: 3 };
 
       function chargerHabitudes() {
         const texte = localStorage.getItem(NOM_DE_LA_LISTE);
         if (texte === null) {
           return HABITUDES_DE_DEPART;
         }
-        return JSON.parse(texte);
+        const liste = JSON.parse(texte);
+
+        // Mise à jour : une habitude sans objectif en reçoit un
+        for (const habitude of liste) {
+          if (habitude.objectif === undefined) {
+            if (OBJECTIFS_DE_DEPART[habitude.id] !== undefined) {
+              habitude.objectif = OBJECTIFS_DE_DEPART[habitude.id];
+            } else {
+              habitude.objectif = 7;
+            }
+          }
+        }
+        return liste;
       }
 
       function sauvegarderHabitudes() {
@@ -479,7 +584,26 @@
             supprimerHabitude(habitude);
           });
 
+          // Le choix de l'objectif (visible seulement en mode modification)
+          const choixObjectif = document.createElement("select");
+          choixObjectif.className = "choix-objectif";
+          for (let n = 7; n >= 1; n--) {
+            const option = document.createElement("option");
+            option.value = n;
+            option.textContent = n + "/7";
+            if (n === habitude.objectif) {
+              option.selected = true;
+            }
+            choixObjectif.appendChild(option);
+          }
+          choixObjectif.addEventListener("change", function () {
+            habitude.objectif = Number(choixObjectif.value);
+            sauvegarderHabitudes();
+            toutRafraichir();
+          });
+
           carte.appendChild(zoneCochable);
+          carte.appendChild(choixObjectif);
           carte.appendChild(boutonSupprimer);
           zone.appendChild(carte);
         }
@@ -516,7 +640,7 @@
         return fiche !== undefined && fiche[idHabitude] === true;
       }
 
-      function calculerSerie(idHabitude) {
+      function calculerSerieJours(idHabitude) {
         const jour = new Date();
         if (!faitLe(jour, idHabitude)) {
           jour.setDate(jour.getDate() - 1);
@@ -539,7 +663,7 @@
         return total;
       }
 
-      function calculerRecord(idHabitude) {
+      function calculerRecordJours(idHabitude) {
         let record = 0;
         for (const cle in historique) {
           const jour = new Date(cle + "T12:00:00");
@@ -584,6 +708,95 @@
         return total;
       }
 
+      // ----- Les semaines (du lundi au dimanche) -----
+
+      // Le lundi de la semaine d'une date
+      function lundiDe(date) {
+        const lundi = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+        lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7);
+        return lundi;
+      }
+
+      // Combien de jours l'habitude a été faite dans la semaine qui commence ce lundi
+      function joursFaitsDansLaSemaine(lundi, idHabitude) {
+        let nombre = 0;
+        const jour = new Date(lundi);
+        for (let i = 0; i < 7; i++) {
+          if (faitLe(jour, idHabitude)) {
+            nombre++;
+          }
+          jour.setDate(jour.getDate() + 1);
+        }
+        return nombre;
+      }
+
+      function semaineReussie(lundi, habitude) {
+        return joursFaitsDansLaSemaine(lundi, habitude.id) >= habitude.objectif;
+      }
+
+      // Les semaines réussies d'affilée
+      // (si la semaine en cours n'est pas encore réussie, on compte à partir de la précédente)
+      function calculerSerieSemaines(habitude) {
+        const lundi = lundiDe(new Date());
+        if (!semaineReussie(lundi, habitude)) {
+          lundi.setDate(lundi.getDate() - 7);
+        }
+        let serie = 0;
+        while (semaineReussie(lundi, habitude)) {
+          serie++;
+          lundi.setDate(lundi.getDate() - 7);
+        }
+        return serie;
+      }
+
+      // La plus longue suite de semaines réussies
+      function calculerRecordSemaines(habitude) {
+        // On part de la plus ancienne date du carnet
+        let premiereCle = cleAujourdhui;
+        for (const cle in historique) {
+          if (cle < premiereCle) {
+            premiereCle = cle;
+          }
+        }
+
+        const lundi = lundiDe(new Date(premiereCle + "T12:00:00"));
+        const dernierLundi = lundiDe(new Date());
+        let record = 0;
+        let enCours = 0;
+
+        while (lundi <= dernierLundi) {
+          if (semaineReussie(lundi, habitude)) {
+            enCours++;
+            if (enCours > record) {
+              record = enCours;
+            }
+          } else {
+            enCours = 0;
+          }
+          lundi.setDate(lundi.getDate() + 7);
+        }
+        return record;
+      }
+
+      // ----- Quotidienne ou pas ? -----
+      function estQuotidienne(habitude) {
+        return habitude.objectif === 7;
+      }
+
+      function calculerSerie(habitude) {
+        if (estQuotidienne(habitude)) {
+          return calculerSerieJours(habitude.id);
+        }
+        return calculerSerieSemaines(habitude);
+      }
+
+      function calculerRecord(habitude) {
+        if (estQuotidienne(habitude)) {
+          return calculerRecordJours(habitude.id);
+        }
+        return calculerRecordSemaines(habitude);
+      }
+
       function enJours(nombre) {
         if (nombre > 1) {
           return nombre + " jours";
@@ -591,12 +804,27 @@
         return nombre + " jour";
       }
 
+      function enSemaines(nombre) {
+        if (nombre > 1) {
+          return nombre + " semaines";
+        }
+        return nombre + " semaine";
+      }
+
       function afficherStatistiques() {
         for (const habitude of habitudes) {
-          document.getElementById("stats-" + habitude.id).textContent =
-            "🔥 Série : " + enJours(calculerSerie(habitude.id)) +
-            "  ·  🏆 Record : " + enJours(calculerRecord(habitude.id)) +
-            "  ·  ✅ Total : " + enJours(compterJoursReussis(habitude.id));
+          let texte = "";
+          if (estQuotidienne(habitude)) {
+            texte = "🔥 Série : " + enJours(calculerSerie(habitude)) +
+              "  ·  🏆 Record : " + enJours(calculerRecord(habitude));
+          } else {
+            const faitsCetteSemaine = joursFaitsDansLaSemaine(lundiDe(new Date()), habitude.id);
+            texte = "📅 Semaine : " + faitsCetteSemaine + "/" + habitude.objectif +
+              "  ·  🔥 Série : " + enSemaines(calculerSerie(habitude)) +
+              "  ·  🏆 Record : " + enSemaines(calculerRecord(habitude));
+          }
+          texte = texte + "  ·  ✅ Total : " + enJours(compterJoursReussis(habitude.id));
+          document.getElementById("stats-" + habitude.id).textContent = texte;
         }
 
         document.getElementById("parfaites").textContent =
@@ -604,10 +832,18 @@
       }
 
       // ===== 7. Les badges =====
-      const PALIERS = [
-        { jours: 7,  emoji: "🥉", nom: "7 jours" },
-        { jours: 21, emoji: "🥈", nom: "21 jours" },
-        { jours: 30, emoji: "🥇", nom: "30 jours" }
+      // Les paliers des habitudes quotidiennes (en jours d'affilée)
+      const PALIERS_JOURS = [
+        { seuil: 7,  emoji: "🥉", nom: "7 jours" },
+        { seuil: 21, emoji: "🥈", nom: "21 jours" },
+        { seuil: 30, emoji: "🥇", nom: "30 jours" }
+      ];
+
+      // Les paliers des habitudes hebdomadaires (en semaines réussies d'affilée)
+      const PALIERS_SEMAINES = [
+        { seuil: 2, emoji: "🥉", nom: "2 semaines" },
+        { seuil: 4, emoji: "🥈", nom: "4 semaines" },
+        { seuil: 8, emoji: "🥇", nom: "8 semaines" }
       ];
 
       function afficherBadges() {
@@ -615,7 +851,12 @@
         zone.innerHTML = "";
 
         for (const habitude of habitudes) {
-          const record = calculerRecord(habitude.id);
+          const record = calculerRecord(habitude);
+
+          let paliers = PALIERS_SEMAINES;
+          if (estQuotidienne(habitude)) {
+            paliers = PALIERS_JOURS;
+          }
 
           const ligne = document.createElement("div");
           ligne.className = "ligne-badges";
@@ -625,10 +866,10 @@
           titre.textContent = habitude.nom;
           ligne.appendChild(titre);
 
-          for (const palier of PALIERS) {
+          for (const palier of paliers) {
             const badge = document.createElement("span");
             badge.className = "badge";
-            if (record >= palier.jours) {
+            if (record >= palier.seuil) {
               badge.textContent = palier.emoji + " " + palier.nom;
             } else {
               badge.textContent = "🔒 " + palier.nom;
@@ -718,11 +959,13 @@
       document.getElementById("bouton-mois-precedent").addEventListener("click", function () {
         moisAffiche.setMonth(moisAffiche.getMonth() - 1);
         afficherCalendrier();
+        afficherBilanMois();
       });
 
       document.getElementById("bouton-mois-suivant").addEventListener("click", function () {
         moisAffiche.setMonth(moisAffiche.getMonth() + 1);
         afficherCalendrier();
+        afficherBilanMois();
       });
 
       // ===== 8 bis. Modifier un jour passé =====
@@ -808,12 +1051,109 @@
         }
       }
 
+      // ===== 8 ter. Les bilans de la semaine et du mois =====
+
+      // Fabrique une ligne : le nom, le score et une barre de progression
+      function creerLigneBilan(nom, faits, objectif, unite) {
+        const ligne = document.createElement("div");
+        ligne.className = "ligne-bilan";
+
+        const haut = document.createElement("div");
+        haut.className = "haut";
+        const texteNom = document.createElement("span");
+        texteNom.textContent = nom;
+        const texteScore = document.createElement("span");
+        texteScore.textContent = faits + " / " + objectif + " " + unite;
+        if (faits >= objectif) {
+          texteScore.textContent = texteScore.textContent + " ✅";
+        }
+        haut.appendChild(texteNom);
+        haut.appendChild(texteScore);
+
+        const barre = document.createElement("div");
+        barre.className = "barre";
+        const remplissage = document.createElement("div");
+        remplissage.className = "remplissage";
+        let pourcentage = Math.round(faits / objectif * 100);
+        if (pourcentage > 100) {
+          pourcentage = 100;
+        }
+        remplissage.style.width = pourcentage + "%";
+        if (faits >= objectif) {
+          remplissage.classList.add("atteint");
+        }
+        barre.appendChild(remplissage);
+
+        ligne.appendChild(haut);
+        ligne.appendChild(barre);
+        return ligne;
+      }
+
+      function afficherBilanSemaine() {
+        const zone = document.getElementById("bilan-semaine");
+        zone.innerHTML = "";
+
+        const lundi = lundiDe(new Date());
+        const dimanche = new Date(lundi);
+        dimanche.setDate(dimanche.getDate() + 6);
+        document.getElementById("titre-bilan-semaine").textContent =
+          "📊 Semaine du " + lundi.getDate() + " au " +
+          dimanche.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+
+        let objectifsAtteints = 0;
+        for (const habitude of habitudes) {
+          const faits = joursFaitsDansLaSemaine(lundi, habitude.id);
+          if (faits >= habitude.objectif) {
+            objectifsAtteints++;
+          }
+          zone.appendChild(creerLigneBilan(habitude.nom, faits, habitude.objectif, "jours"));
+        }
+
+        const resume = document.createElement("div");
+        resume.className = "resume-bilan";
+        if (habitudes.length > 0 && objectifsAtteints === habitudes.length) {
+          resume.textContent = "🏁 Tous les objectifs de la semaine sont atteints, bravo !";
+        } else {
+          resume.textContent = "🏁 Objectifs atteints : " + objectifsAtteints + " / " + habitudes.length;
+        }
+        zone.appendChild(resume);
+      }
+
+      // Le bilan du mois affiché dans le calendrier
+      function afficherBilanMois() {
+        const zone = document.getElementById("bilan-mois");
+        zone.innerHTML = "";
+
+        const titre = document.createElement("div");
+        titre.className = "titre-bilan";
+        titre.textContent = "📊 Bilan de " +
+          moisAffiche.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+        zone.appendChild(titre);
+
+        const annee = moisAffiche.getFullYear();
+        const mois = moisAffiche.getMonth();
+        const nombreDeJours = new Date(annee, mois + 1, 0).getDate();
+
+        for (const habitude of habitudes) {
+          let faits = 0;
+          for (let numero = 1; numero <= nombreDeJours; numero++) {
+            if (faitLe(new Date(annee, mois, numero), habitude.id)) {
+              faits++;
+            }
+          }
+          // L'objectif du mois : l'objectif par semaine, ramené au nombre de jours du mois
+          const objectifDuMois = Math.round(habitude.objectif * nombreDeJours / 7);
+          zone.appendChild(creerLigneBilan(habitude.nom, faits, objectifDuMois, "jours"));
+        }
+      }
+
       // ===== 9. Ajouter et supprimer des habitudes =====
-      function ajouterHabitude(nom) {
+      function ajouterHabitude(nom, objectif) {
         habitudes.push({
           id: "h" + Date.now(),
           nom: nom,
-          creeLe: cleAujourdhui
+          creeLe: cleAujourdhui,
+          objectif: objectif
         });
         sauvegarderHabitudes();
         afficherHabitudes();
@@ -840,7 +1180,8 @@
         if (nom === "") {
           return;
         }
-        ajouterHabitude(nom);
+        const objectif = Number(document.getElementById("objectif-nouvelle").value);
+        ajouterHabitude(nom, objectif);
         champ.value = "";
       });
 
@@ -862,6 +1203,8 @@
         afficherBadges();
         afficherCalendrier();
         afficherPanneau();
+        afficherBilanSemaine();
+        afficherBilanMois();
       }
 
       // ===== 11. Changement de jour =====
