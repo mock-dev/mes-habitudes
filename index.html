@@ -51,6 +51,16 @@
     <h2>Mes badges 🏅</h2>
     <section id="badges"></section>
 
+    <h2>⚙️ Mes données</h2>
+    <div id="zone-donnees" class="bilan">
+      <p class="explication">Tes coches sont enregistrées seulement sur cet appareil. Fais une sauvegarde de temps en temps, et garde le fichier en lieu sûr (Google Drive, e-mail…).</p>
+      <button id="bouton-exporter" type="button" class="bouton-donnees">💾 Exporter mes données</button>
+      <button id="bouton-importer" type="button" class="bouton-donnees">📂 Importer une sauvegarde</button>
+      <input type="file" id="fichier-import" accept=".json,application/json" hidden>
+      <p id="derniere-sauvegarde" class="explication"></p>
+      <p id="etat-memoire" class="explication"></p>
+    </div>
+
     <script src="app.js"></script>
 
   </body>

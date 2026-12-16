@@ -778,6 +778,7 @@ function toutRafraichir() {
   afficherPanneau();
   afficherBilanSemaine();
   afficherBilanMois();
+  afficherEtatMemoire();
 }
 
 // ===== 11. Changement de jour =====
@@ -789,6 +790,158 @@ document.addEventListener("visibilitychange", function () {
   }
 });
 
+// ===== 12. Exporter et importer les données =====
+const NOM_DERNIERE_SAUVEGARDE = "mes-habitudes-derniere-sauvegarde";
+
+function afficherDerniereSauvegarde() {
+  const zone = document.getElementById("derniere-sauvegarde");
+  const cle = localStorage.getItem(NOM_DERNIERE_SAUVEGARDE);
+  if (cle === null) {
+    zone.textContent = "Aucune sauvegarde pour l'instant.";
+  } else {
+    const date = new Date(cle + "T12:00:00");
+    zone.textContent = "Dernière sauvegarde : " +
+      date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  }
+}
+
+// Exporter : on fabrique un fichier et on le télécharge
+function exporterDonnees() {
+  const sauvegarde = {
+    application: "mes-habitudes",
+    version: 1,
+    exporteLe: cleAujourdhui,
+    habitudes: habitudes,
+    historique: historique
+  };
+
+  const texte = JSON.stringify(sauvegarde, null, 2);
+  const fichier = new Blob([texte], { type: "application/json" });
+
+  const lien = document.createElement("a");
+  lien.href = URL.createObjectURL(fichier);
+  lien.download = "mes-habitudes-sauvegarde-" + cleAujourdhui + ".json";
+  lien.click();
+
+  // On libère la mémoire un peu plus tard, une fois le téléchargement lancé
+  setTimeout(function () {
+    URL.revokeObjectURL(lien.href);
+  }, 1000);
+
+  localStorage.setItem(NOM_DERNIERE_SAUVEGARDE, cleAujourdhui);
+  afficherDerniereSauvegarde();
+}
+
+// Importer : on lit le fichier choisi, on vérifie, puis on remplace les données
+function importerDonnees(fichier) {
+  const lecteur = new FileReader();
+
+  lecteur.onload = function () {
+    let donnees;
+    try {
+      donnees = JSON.parse(lecteur.result);
+    } catch (erreur) {
+      alert("❌ Ce fichier n'est pas une sauvegarde valide.");
+      return;
+    }
+
+    if (donnees.application !== "mes-habitudes" ||
+        !Array.isArray(donnees.habitudes) ||
+        typeof donnees.historique !== "object") {
+      alert("❌ Ce fichier n'est pas une sauvegarde de Mes habitudes.");
+      return;
+    }
+
+    const dateSauvegarde = new Date(donnees.exporteLe + "T12:00:00")
+      .toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+    const confirmation = confirm(
+      "Remplacer toutes tes données actuelles par la sauvegarde du " + dateSauvegarde + " ?\n\n" +
+      "Conseil : exporte d'abord tes données actuelles si tu veux les garder."
+    );
+    if (!confirmation) {
+      return;
+    }
+
+    localStorage.setItem(NOM_DU_CARNET, JSON.stringify(donnees.historique));
+    localStorage.setItem(NOM_DE_LA_LISTE, JSON.stringify(donnees.habitudes));
+    alert("✅ Sauvegarde importée !");
+    location.reload(); // on recharge la page pour tout réafficher
+  };
+
+  lecteur.readAsText(fichier);
+}
+
+document.getElementById("bouton-exporter").addEventListener("click", exporterDonnees);
+
+// Le bouton « Importer » ouvre le sélecteur de fichier, qui est caché
+const champFichier = document.getElementById("fichier-import");
+document.getElementById("bouton-importer").addEventListener("click", function () {
+  champFichier.click();
+});
+
+champFichier.addEventListener("change", function () {
+  const fichier = champFichier.files[0];
+  if (fichier !== undefined) {
+    importerDonnees(fichier);
+  }
+  champFichier.value = ""; // pour pouvoir choisir à nouveau le même fichier
+});
+
+// ===== 13. Protéger la mémoire et vérifier son état =====
+
+// Demande au navigateur de ne pas effacer nos données de lui-même
+// (sinon, il peut les supprimer s'il manque de place sur le téléphone)
+function protegerLaMemoire() {
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().then(function () {
+      afficherEtatMemoire();
+    });
+  }
+}
+
+// Affiche combien de jours sont enregistrés, depuis quand, et si la mémoire est protégée
+function afficherEtatMemoire() {
+  let nombreDeJours = 0;
+  let premiereCle = null;
+  for (const cle in historique) {
+    let auMoinsUne = false;
+    for (const id in historique[cle]) {
+      if (historique[cle][id] === true) {
+        auMoinsUne = true;
+      }
+    }
+    if (auMoinsUne) {
+      nombreDeJours++;
+      if (premiereCle === null || cle < premiereCle) {
+        premiereCle = cle;
+      }
+    }
+  }
+
+  let texte = "📦 Jours enregistrés : " + nombreDeJours;
+  if (premiereCle !== null) {
+    texte = texte + " (depuis le " + new Date(premiereCle + "T12:00:00")
+      .toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + ")";
+  }
+
+  const zone = document.getElementById("etat-memoire");
+  zone.textContent = texte;
+
+  if (navigator.storage && navigator.storage.persisted) {
+    navigator.storage.persisted().then(function (protege) {
+      if (protege) {
+        zone.textContent = texte + "  ·  🔒 Mémoire protégée";
+      } else {
+        zone.textContent = texte + "  ·  ⚠️ Mémoire non protégée";
+      }
+    });
+  }
+}
+
 // Au démarrage
 afficherHabitudes();
 toutRafraichir();
+afficherDerniereSauvegarde();
+protegerLaMemoire();
+afficherEtatMemoire();
